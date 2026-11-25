@@ -1,0 +1,8 @@
+{
+"name": "POGVoiceChanger",
+"author": "GlitchApotamus",
+"version_number": "1.0.1",
+"website_url": "https://github.com/GlitchApotamus/POGVoiceChanger",
+"description": "Make your in game voice project to sound like an actual goblin. Only needed on the client that wants to change it.",
+"dependencies": ["LavaGang-MelonLoader-0.7.3"]
+}
