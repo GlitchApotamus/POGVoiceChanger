@@ -1,32 +1,40 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
     <AssemblyName>POGVoiceChanger</AssemblyName>
     <RootNamespace>POGVoiceChanger</RootNamespace>
-    <AssemblyTitle>POGVoiceChanger</AssemblyTitle>
-    <Product>POGVoiceChanger</Product>
-    <Company>GlitchApotamus</Company>
-    <Authors>GlitchApotamus</Authors>
     <BuildVersionSource>$(MSBuildProjectDirectory)\VERSION</BuildVersionSource>
-    <BuildVersionMetadata>$(BaseIntermediateOutputPath)$(Configuration)\$(TargetFramework)\$(AssemblyName).BuildVersion.g.cs</BuildVersionMetadata>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Pit of Goblin</GameDir>
-    <MelonLoaderDir Condition="'$(MelonLoaderDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Pit of Goblin\MelonLoader\net6</MelonLoaderDir>
+    <BuildVersionMetadata>$(BaseIntermediateOutputPath)$(Configuration)\$(TargetFramework)\POGVoiceChanger.BuildVersion.g.cs</BuildVersionMetadata>
+    <BaseOutputPath>bin\</BaseOutputPath>
+    <OutputPath>$(BaseOutputPath)$(Configuration)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Version>0.0.0</Version>
+    <VersionPrefix>$(Version)</VersionPrefix>
+    <PackageVersion>$(Version)</PackageVersion>
+    <GameInstallDir Condition="'$(GameInstallDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Pit of Goblin</GameInstallDir>
+    <ModsDir Condition="'$(ModsDir)' == ''">$(GameInstallDir)\Mods</ModsDir>
+    <MelonLoaderRoot Condition="'$(MelonLoaderRoot)' == ''">$(GameInstallDir)\MelonLoader</MelonLoaderRoot>
+    <MelonLoaderDir Condition="'$(MelonLoaderDir)' == ''">$(MelonLoaderRoot)\net6</MelonLoaderDir>
   </PropertyGroup>
 
   <ItemGroup>
-    <Reference Include="MelonLoader" Condition="Exists('$(MelonLoaderDir)\MelonLoader.dll')">
+    <Reference Include="MelonLoader">
       <HintPath>$(MelonLoaderDir)\MelonLoader.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="0Harmony" Condition="Exists('$(MelonLoaderDir)\0Harmony.dll')">
+    <Reference Include="0Harmony">
       <HintPath>$(MelonLoaderDir)\0Harmony.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="Il2CppInterop.Runtime" Condition="Exists('$(MelonLoaderDir)\Il2CppInterop.Runtime.dll')">
+    <Reference Include="Il2CppInterop.Runtime">
       <HintPath>$(MelonLoaderDir)\Il2CppInterop.Runtime.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="POGConfig">
+      <HintPath>$(ModsDir)\POGConfig.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
@@ -35,63 +43,95 @@
     <Compile Include="$(BuildVersionMetadata)" />
   </ItemGroup>
 
-  <Target Name="ApplyModVersion" BeforeTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)' != 'true'">
+  <Target Name="ValidateGameReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(MelonLoaderDir)\MelonLoader.dll')" Text="MelonLoader.dll was not found under '$(MelonLoaderDir)'. Set MelonLoaderDir to the loader's net6 folder." />
+    <Error Condition="!Exists('$(MelonLoaderDir)\0Harmony.dll')" Text="0Harmony.dll was not found under '$(MelonLoaderDir)'." />
+    <Error Condition="!Exists('$(MelonLoaderDir)\Il2CppInterop.Runtime.dll')" Text="Il2CppInterop.Runtime.dll was not found under '$(MelonLoaderDir)'." />
+    <Error Condition="!Exists('$(ModsDir)\POGConfig.dll')" Text="POGConfig.dll was not found under '$(ModsDir)'. Install POG Config in the game's Mods folder or set ModsDir." />
+  </Target>
+
+  <Target Name="ResolveModVersion" BeforeTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)' != 'true'">
     <ReadLinesFromFile File="$(BuildVersionSource)">
-      <Output TaskParameter="Lines" ItemName="_CurrentVersionLine" />
+      <Output TaskParameter="Lines" ItemName="_CurrentBuildVersion" />
     </ReadLinesFromFile>
     <PropertyGroup>
-      <_CurrentVersion>@(_CurrentVersionLine)</_CurrentVersion>
-      <_CurrentVersionTrimmed>$([System.String]::Copy('$(_CurrentVersion)').Trim())</_CurrentVersionTrimmed>
-      <_VersionMajor>$([System.Version]::Parse('$(_CurrentVersionTrimmed)').Major)</_VersionMajor>
-      <_VersionMinor>$([System.Version]::Parse('$(_CurrentVersionTrimmed)').Minor)</_VersionMinor>
-      <_VersionPatch>$([System.Version]::Parse('$(_CurrentVersionTrimmed)').Build)</_VersionPatch>
-      <_NextPatch>$([MSBuild]::Add($(_VersionPatch), 1))</_NextPatch>
-      <_ReleaseVersion>$(_VersionMajor).$(_VersionMinor).$(_NextPatch)</_ReleaseVersion>
-      <_Timestamp>$([System.DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ'))</_Timestamp>
-      <_DebugVersion>$(_CurrentVersionTrimmed)-$(_Timestamp)</_DebugVersion>
-      <Version Condition="'$(Configuration)' == 'Release'">$(_ReleaseVersion)</Version>
-      <Version Condition="'$(Configuration)' == 'Debug'">$(_DebugVersion)</Version>
-      <AssemblyVersion>$(_VersionMajor).$(_VersionMinor).$(_NextPatch).0</AssemblyVersion>
-      <FileVersion>$(_CurrentVersionTrimmed)</FileVersion>
-      <InformationalVersion>$(Version)</InformationalVersion>
-      <PackageVersion>$(Version)</PackageVersion>
+      <CurrentVersion>@(_CurrentBuildVersion)</CurrentVersion>
+      <CurrentVersion>$([System.String]::Copy('$(CurrentVersion)').Trim())</CurrentVersion>
     </PropertyGroup>
+
+    <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+      <BuildTimestamp>$([System.DateTime]::UtcNow.ToString("yyyyMMddTHHmmssZ"))</BuildTimestamp>
+      <Version>$(CurrentVersion)-$(BuildTimestamp)</Version>
+      <PackageVersion>$(Version)</PackageVersion>
+      <VersionPrefix>$(CurrentVersion)</VersionPrefix>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+      <_ReleaseMajor>$([System.Version]::Parse('$(CurrentVersion)').Major)</_ReleaseMajor>
+      <_ReleaseMinor>$([System.Version]::Parse('$(CurrentVersion)').Minor)</_ReleaseMinor>
+      <_ReleasePatch>$([System.Version]::Parse('$(CurrentVersion)').Build)</_ReleasePatch>
+      <Version>$(_ReleaseMajor).$(_ReleaseMinor).$([MSBuild]::Add($(_ReleasePatch), 1))</Version>
+      <PackageVersion>$(Version)</PackageVersion>
+      <VersionPrefix>$(Version)</VersionPrefix>
+    </PropertyGroup>
+
+    <PropertyGroup>
+      <AssemblyVersion>$([System.Version]::Parse('$(VersionPrefix)').Major).$([System.Version]::Parse('$(VersionPrefix)').Minor).$([System.Version]::Parse('$(VersionPrefix)').Build)</AssemblyVersion>
+      <FileVersion>$(AssemblyVersion)</FileVersion>
+      <InformationalVersion>$(Version)</InformationalVersion>
+    </PropertyGroup>
+
     <MakeDir Directories="$([System.IO.Path]::GetDirectoryName('$(BuildVersionMetadata)'))" />
     <ItemGroup>
       <_BuildVersionSourceLine Include="using MelonLoader%3B" />
-      <_BuildVersionSourceLine Include="[assembly: MelonInfo(typeof(POGVoiceChanger.POGVoiceChanger), &quot;POGVoiceChanger&quot;, &quot;$(Version)&quot;, &quot;GlitchApotamus&quot;)]" />
+      <_BuildVersionSourceLine Include="[assembly: MelonInfo(typeof(POGVoiceChanger.POGVoiceChanger), &quot;POGVoiceChanger&quot;, &quot;$(PackageVersion)&quot;, &quot;GlitchApotamus&quot;)]" />
     </ItemGroup>
     <WriteLinesToFile File="$(BuildVersionMetadata)" Lines="@(_BuildVersionSourceLine)" Overwrite="true" />
-    <WriteLinesToFile File="$(BuildVersionSource)" Lines="$(_ReleaseVersion)" Overwrite="true" Condition="'$(Configuration)' == 'Release'" />
+    <Message Importance="high" Text="Building POGVoiceChanger version $(PackageVersion)" />
   </Target>
 
-  <Target Name="RefreshManifest" BeforeTargets="CreateModPackage">
+  <Target Name="WriteModMetadata" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
+    <WriteLinesToFile File="$(BuildVersionSource)" Lines="$(VersionPrefix)" Overwrite="true" Condition="'$(Configuration)' == 'Release'" />
+
     <ItemGroup>
-      <_ManifestLine Include="{" />
-      <_ManifestLine Include="  &quot;name&quot;: &quot;$(AssemblyName)&quot;," />
-      <_ManifestLine Include="  &quot;author&quot;: &quot;GlitchApotamus&quot;," />
-      <_ManifestLine Include="  &quot;version_number&quot;: &quot;$(Version)&quot;," />
-      <_ManifestLine Include="  &quot;website_url&quot;: &quot;https://github.com/GlitchApotamus/POGVoiceChanger&quot;," />
-      <_ManifestLine Include="  &quot;description&quot;: &quot;Make your in game voice project to sound like an actual goblin. Only needed on the client that wants to change it.&quot;," />
-      <_ManifestLine Include="  &quot;dependencies&quot;: [&quot;LavaGang-MelonLoader-0.7.3&quot;]" />
-      <_ManifestLine Include="}" />
+      <_PackageManifestLine Include="{" />
+      <_PackageManifestLine Include="  &quot;name&quot;: &quot;POGVoiceChanger&quot;," />
+      <_PackageManifestLine Include="  &quot;author&quot;: &quot;GlitchApotamus&quot;," />
+      <_PackageManifestLine Include="  &quot;version_number&quot;: &quot;$(PackageVersion)&quot;," />
+      <_PackageManifestLine Include="  &quot;website_url&quot;: &quot;https://github.com/GlitchApotamus/POGVoiceChanger&quot;," />
+      <_PackageManifestLine Include="  &quot;description&quot;: &quot;Make your in-game voice sound like a goblin. Locally adjustable effect with optional voice monitor.&quot;," />
+      <_PackageManifestLine Include="  &quot;dependencies&quot;: [&quot;Largo-POG_Config-1.1.1&quot;, &quot;LavaGang-MelonLoader-0.7.3&quot;]" />
+      <_PackageManifestLine Include="}" />
     </ItemGroup>
-    <WriteLinesToFile File="$(MSBuildProjectDirectory)\manifest.json" Lines="@(_ManifestLine)" Overwrite="true" />
+
+    <WriteLinesToFile File="$(MSBuildProjectDirectory)\manifest.json" Lines="@(_PackageManifestLine)" Overwrite="true" />
   </Target>
 
-  <Target Name="CreateModPackage" AfterTargets="Build" Condition="'$(Configuration)' == 'Debug' Or '$(Configuration)' == 'Release'">
+  <Target Name="RefreshChangelog" BeforeTargets="CreateModZip" Condition="'$(DesignTimeBuild)' != 'true' And ('$(Configuration)' == 'Debug' Or '$(Configuration)' == 'Release')">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\tools\GenerateChangelog.ps1&quot; -ProjectRoot &quot;$(MSBuildProjectDirectory)&quot;" />
+  </Target>
+
+  <Target Name="CreateModZip" AfterTargets="WriteModMetadata" Condition="'$(DesignTimeBuild)' != 'true'">
     <PropertyGroup>
-      <_PackageDir>$(IntermediateOutputPath)package\</_PackageDir>
-      <_PackageZip>$(TargetDir)$(AssemblyName)-$(Version).zip</_PackageZip>
+      <ModStagingDirectory>$(BaseIntermediateOutputPath)$(Configuration)\ModPackage\</ModStagingDirectory>
+      <ModZipFile>$(OutputPath)POGVoiceChanger-$(PackageVersion).zip</ModZipFile>
     </PropertyGroup>
-    <RemoveDir Directories="$(_PackageDir)" />
-    <MakeDir Directories="$(_PackageDir);$(_PackageDir)Mods" />
-    <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)\manifest.json;$(MSBuildProjectDirectory)\README.md;$(MSBuildProjectDirectory)\icon.png" DestinationFiles="$(_PackageDir)Mods\$(TargetFileName);$(_PackageDir)\manifest.json;$(_PackageDir)\README.md;$(_PackageDir)\icon.png" />
-    <ZipDirectory SourceDirectory="$(_PackageDir)" DestinationFile="$(_PackageZip)" Overwrite="true" />
-    <Message Importance="high" Text="Mod package created: $(_PackageZip)" />
+
+    <MakeDir Directories="$(ModStagingDirectory)" />
+
+    <ItemGroup>
+      <_ModFiles Include="$(TargetPath)" />
+      <_ModFiles Include="$(MSBuildProjectDirectory)\manifest.json" />
+      <_ModFiles Include="$(MSBuildProjectDirectory)\icon.png" />
+      <_ModFiles Include="$(MSBuildProjectDirectory)\README.md" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(_ModFiles)" DestinationFolder="$(ModStagingDirectory)" SkipUnchangedFiles="true" />
+    <Delete Files="$(ModZipFile)" Condition="Exists('$(ModZipFile)')" />
+    <ZipDirectory SourceDirectory="$(ModStagingDirectory)" DestinationFile="$(ModZipFile)" Overwrite="true" />
   </Target>
 
-  <Target Name="ValidateMelonLoaderReferences" BeforeTargets="ResolveAssemblyReferences">
-    <Error Condition="!Exists('$(MelonLoaderDir)\MelonLoader.dll') Or !Exists('$(MelonLoaderDir)\0Harmony.dll') Or !Exists('$(MelonLoaderDir)\Il2CppInterop.Runtime.dll')" Text="MelonLoader references were not found in '$(MelonLoaderDir)'. Install MelonLoader for Pit of Goblin or pass -p:MelonLoaderDir to the net6 folder." />
+  <Target Name="DeployReleaseZip" AfterTargets="CreateModZip" Condition="'$(DesignTimeBuild)' != 'true' And '$(Configuration)' == 'Release'">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\tools\BuildAndDeploy.ps1&quot; -ProjectRoot &quot;$(MSBuildProjectDirectory)&quot; -SkipBuild" />
   </Target>
 </Project>
