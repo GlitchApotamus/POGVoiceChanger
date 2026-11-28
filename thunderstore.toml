@@ -1,0 +1,11 @@
+[general]
+repository = "https://thunderstore.io"
+
+[publish]
+communities = ["pit-of-goblin"]
+
+[publish.categories]
+pit-of-goblin = [ "mods", "tools" ]
+
+[package]
+namespace = "GlitchApotamus"
