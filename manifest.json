@@ -1,7 +1,7 @@
 {
 "name": "POGVoiceChanger",
 "author": "GlitchApotamus",
-"version_number": "1.0.1",
+"version_number": "1.0.2",
 "website_url": "https://github.com/GlitchApotamus/POGVoiceChanger",
 "description": "Make your in-game voice sound like a goblin. Locally adjustable effect with optional voice monitor.",
 "dependencies": ["Largo-POG_Config-1.1.1", "LavaGang-MelonLoader-0.7.3"]

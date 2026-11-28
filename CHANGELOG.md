@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.2] - 2026-11-27
+### Changed
+- clean up CHANGELOG.md by removing redundant setup mod entries
+- bump version to 1.0.1
+
 ## [1.0.1] - 2026-11-27
 
 ### Fixed

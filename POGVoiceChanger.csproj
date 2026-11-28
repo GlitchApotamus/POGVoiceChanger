@@ -9,7 +9,7 @@
     <BuildVersionSource>$(MSBuildProjectDirectory)\VERSION</BuildVersionSource>
     <BuildVersionMetadata>$(BaseIntermediateOutputPath)$(Configuration)\$(TargetFramework)\POGVoiceChanger.BuildVersion.g.cs</BuildVersionMetadata>
     <BaseOutputPath>bin\</BaseOutputPath>
-    <OutputPath>$(BaseOutputPath)$(Configuration)\</OutputPath>
+    <OutputPath>$(BaseOutputPath)$(Configuration)\$(TargetFramework)\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <Version>0.0.0</Version>
     <VersionPrefix>$(Version)</VersionPrefix>
@@ -124,6 +124,7 @@
       <_ModFiles Include="$(MSBuildProjectDirectory)\manifest.json" />
       <_ModFiles Include="$(MSBuildProjectDirectory)\icon.png" />
       <_ModFiles Include="$(MSBuildProjectDirectory)\README.md" />
+      <_ModFiles Include="$(MSBuildProjectDirectory)\CHANGELOG.md" />
     </ItemGroup>
 
     <Copy SourceFiles="@(_ModFiles)" DestinationFolder="$(ModStagingDirectory)" SkipUnchangedFiles="true" />
