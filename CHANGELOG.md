@@ -1,21 +1,5 @@
 # Changelog
 
-## [1.0.5] - 2026-11-27
-### Changed
-- setup mod
-
-## [1.0.4] - 2026-11-27
-### Changed
-- setup mod
-
-## [1.0.3] - 2026-11-27
-### Changed
-- setup mod
-
-## [1.0.2] - 2026-11-27
-### Changed
-- setup mod
-
 ## [1.0.1] - 2026-11-27
 
 ### Fixed
